@@ -1,0 +1,97 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "virtualMachines_VNet_ZeroTrust_name": {
+            "defaultValue": "VNet-ZeroTrust",
+            "type": "String"
+        },
+        "disks_VNet_ZeroTrust_disk1_7f42f37eddaf405a8543131a6d8ee34a_externalid": {
+            "defaultValue": "/subscriptions/0f36ded5-f4df-4089-9146-02a2f30ee447/resourceGroups/RG-Cybersecurity-Lab/providers/Microsoft.Compute/disks/VNet-ZeroTrust_disk1_7f42f37eddaf405a8543131a6d8ee34a",
+            "type": "String"
+        },
+        "networkInterfaces_vnet_zerotrust381_z1_externalid": {
+            "defaultValue": "/subscriptions/0f36ded5-f4df-4089-9146-02a2f30ee447/resourceGroups/RG-Cybersecurity-Lab/providers/Microsoft.Network/networkInterfaces/vnet-zerotrust381_z1",
+            "type": "String"
+        }
+    },
+    "variables": {},
+    "resources": [
+        {
+            "type": "Microsoft.Compute/virtualMachines",
+            "apiVersion": "2025-04-01",
+            "name": "[parameters('virtualMachines_VNet_ZeroTrust_name')]",
+            "location": "centralindia",
+            "zones": [
+                "1"
+            ],
+            "properties": {
+                "hardwareProfile": {
+                    "vmSize": "Standard_D2s_v3"
+                },
+                "additionalCapabilities": {
+                    "hibernationEnabled": false
+                },
+                "storageProfile": {
+                    "imageReference": {
+                        "publisher": "canonical",
+                        "offer": "ubuntu-24_04-lts",
+                        "sku": "server",
+                        "version": "latest"
+                    },
+                    "osDisk": {
+                        "osType": "Linux",
+                        "name": "[concat(parameters('virtualMachines_VNet_ZeroTrust_name'), '_disk1_7f42f37eddaf405a8543131a6d8ee34a')]",
+                        "createOption": "FromImage",
+                        "caching": "ReadWrite",
+                        "managedDisk": {
+                            "storageAccountType": "Premium_LRS",
+                            "id": "[parameters('disks_VNet_ZeroTrust_disk1_7f42f37eddaf405a8543131a6d8ee34a_externalid')]"
+                        },
+                        "deleteOption": "Delete",
+                        "diskSizeGB": 30
+                    },
+                    "dataDisks": [],
+                    "diskControllerType": "SCSI"
+                },
+                "osProfile": {
+                    "computerName": "[parameters('virtualMachines_VNet_ZeroTrust_name')]",
+                    "adminUsername": "azureuser",
+                    "linuxConfiguration": {
+                        "disablePasswordAuthentication": false,
+                        "provisionVMAgent": true,
+                        "patchSettings": {
+                            "patchMode": "ImageDefault",
+                            "assessmentMode": "ImageDefault"
+                        }
+                    },
+                    "secrets": [],
+                    "allowExtensionOperations": true,
+                    "requireGuestProvisionSignal": true
+                },
+                "securityProfile": {
+                    "uefiSettings": {
+                        "secureBootEnabled": true,
+                        "vTpmEnabled": true
+                    },
+                    "securityType": "TrustedLaunch"
+                },
+                "networkProfile": {
+                    "networkInterfaces": [
+                        {
+                            "id": "[parameters('networkInterfaces_vnet_zerotrust381_z1_externalid')]",
+                            "properties": {
+                                "deleteOption": "Detach"
+                            }
+                        }
+                    ]
+                },
+                "diagnosticsProfile": {
+                    "bootDiagnostics": {
+                        "enabled": true
+                    }
+                }
+            }
+        }
+    ]
+}
